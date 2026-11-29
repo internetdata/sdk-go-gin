@@ -2,6 +2,16 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.1.5 - 2026-11-29
+
+### Features
+
+- Require internetdata v2.21.0: an answer without company or abuse is read, each reading empty ([`bf19817`](https://github.com/internetdata/sdk-go-gin/commit/bf198175ad667dc7dca1339d4c31c36bc180540c))
+
+### Fixes
+
+- README: what a lookup without a key answers ([`b7d3c1c`](https://github.com/internetdata/sdk-go-gin/commit/b7d3c1cbe3e77c87f4d2330e9ac7663b83839a9c))
+
 ## 1.1.4 - 2026-11-28
 
 ### Fixes
