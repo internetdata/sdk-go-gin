@@ -1,10 +1,10 @@
-module github.com/internetdata/sdk-go-gin
+module github.com/internetdata/sdk-go-gin/v2
 
 go 1.26.0
 
 require (
 	github.com/gin-gonic/gin v1.11.0
-	github.com/internetdata/sdk-go/v2 v2.21.0
+	github.com/internetdata/sdk-go/v3 v3.0.0
 )
 
 require (

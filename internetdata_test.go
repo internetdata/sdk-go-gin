@@ -21,9 +21,9 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	internetdatagin "github.com/internetdata/sdk-go-gin"
-	internetdata "github.com/internetdata/sdk-go/v2"
-	"github.com/internetdata/sdk-go/v2/middleware"
+	internetdatagin "github.com/internetdata/sdk-go-gin/v2"
+	internetdata "github.com/internetdata/sdk-go/v3"
+	"github.com/internetdata/sdk-go/v3/middleware"
 )
 
 func init() { gin.SetMode(gin.TestMode) }

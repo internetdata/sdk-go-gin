@@ -10,8 +10,8 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	internetdata "github.com/internetdata/sdk-go/v2"
-	"github.com/internetdata/sdk-go/v2/middleware"
+	internetdata "github.com/internetdata/sdk-go/v3"
+	"github.com/internetdata/sdk-go/v3/middleware"
 )
 
 // ContextKey is where the answer is stored on the gin.Context, for code that

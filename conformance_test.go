@@ -20,8 +20,8 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
-	internetdatagin "github.com/internetdata/sdk-go-gin"
-	"github.com/internetdata/sdk-go/v2/middleware"
+	internetdatagin "github.com/internetdata/sdk-go-gin/v2"
+	"github.com/internetdata/sdk-go/v3/middleware"
 )
 
 // A slog handler that keeps the messages, which is how a warning gets asserted
