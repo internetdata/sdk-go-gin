@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -100,8 +101,8 @@ func (a *fakeAPI) client(t *testing.T, extra ...internetdata.Option) *internetda
 }
 
 // A served answer needs every member the spec requires, so the stand-in serves
-// the corpus's own: Unlimited's, the free plan's, and a paid plan's.
-func unlimitedAnswer(t *testing.T) map[string]any { return corpusAnswer(t, "unlimited-answer") }
+// the corpus's own: the free plan's basics, and a paid plan's.
+func freeAnswer(t *testing.T) map[string]any { return corpusAnswer(t, "free-answer") }
 
 func paidAnswer(t *testing.T) map[string]any { return corpusAnswer(t, "paid-full-shape") }
 
@@ -206,7 +207,7 @@ func serve(t *testing.T, options internetdatagin.Options) func(headers map[strin
 }
 
 func TestEnrichesTheRequestAndLeavesTheDecisionToTheApp(t *testing.T) {
-	api := newAPI(t, unlimitedAnswer(t))
+	api := newAPI(t, freeAnswer(t))
 	call := serve(t, internetdatagin.Options{Options: middleware.Options[*gin.Context]{
 		Client: api.client(t), IPSelector: fixedIP,
 	}})
@@ -219,7 +220,7 @@ func TestEnrichesTheRequestAndLeavesTheDecisionToTheApp(t *testing.T) {
 		t.Errorf("answer = %+v, want an attached answer from Austria for %s", out, publicIP)
 	}
 	if out.IsVpn != nil {
-		t.Errorf("is_vpn = %v; Unlimited leaves it out, and absent is not false", *out.IsVpn)
+		t.Errorf("is_vpn = %v; the basics leave it out, and absent is not false", *out.IsVpn)
 	}
 	if got := api.addresses(); len(got) != 1 || got[0] != publicIP {
 		t.Errorf("asked about %v, want [%s]", got, publicIP)
@@ -227,7 +228,7 @@ func TestEnrichesTheRequestAndLeavesTheDecisionToTheApp(t *testing.T) {
 }
 
 func TestBlocksOnACountryConditionAndPassesAnotherCountry(t *testing.T) {
-	api := newAPI(t, unlimitedAnswer(t))
+	api := newAPI(t, freeAnswer(t))
 	call := serve(t, internetdatagin.Options{Options: middleware.Options[*gin.Context]{
 		Client:     api.client(t),
 		IPSelector: fixedIP,
@@ -250,8 +251,8 @@ func TestBlocksOnACountryConditionAndPassesAnotherCountry(t *testing.T) {
 }
 
 func TestBlocksOnANetworkTypeAndOnAnonymityAndPassesACleanAnswer(t *testing.T) {
-	// The AS's type is a paid plan's: Unlimited's answer carries none, so the
-	// block needs the paid body, and on Unlimited the condition can never match.
+	// The AS's type is a paid plan's: the basics carry none, so the block needs
+	// the paid body, and in the basics the condition can never match.
 	byType := middleware.Conditions{{"asn": middleware.BlockCondition{"type": "hosting"}}}
 	hosting := serve(t, internetdatagin.Options{Options: middleware.Options[*gin.Context]{
 		Client: newAPI(t, paidAnswer(t)).client(t), IPSelector: fixedIP, BlockCondition: byType,
@@ -259,11 +260,11 @@ func TestBlocksOnANetworkTypeAndOnAnonymityAndPassesACleanAnswer(t *testing.T) {
 	if status, _ := hosting(nil); status != http.StatusForbidden {
 		t.Errorf("status = %d, want 403 on the network's type", status)
 	}
-	unlimited := serve(t, internetdatagin.Options{Options: middleware.Options[*gin.Context]{
-		Client: newAPI(t, unlimitedAnswer(t)).client(t), IPSelector: fixedIP, BlockCondition: byType,
+	basics := serve(t, internetdatagin.Options{Options: middleware.Options[*gin.Context]{
+		Client: newAPI(t, freeAnswer(t)).client(t), IPSelector: fixedIP, BlockCondition: byType,
 	}})
-	if status, _ := unlimited(nil); status != http.StatusOK {
-		t.Errorf("status = %d, want 200: Unlimited carries no AS type, so the condition never matches", status)
+	if status, _ := basics(nil); status != http.StatusOK {
+		t.Errorf("status = %d, want 200: the basics carry no AS type, so the condition never matches", status)
 	}
 
 	anonymity := middleware.Conditions{{"is_tor": true}, {"is_vpn": true}}
@@ -286,7 +287,7 @@ func TestBlocksOnANetworkTypeAndOnAnonymityAndPassesACleanAnswer(t *testing.T) {
 // The handler must not run for a blocked request. Asserting only the status
 // would pass even if it did, because the refusal is written first.
 func TestABlockedRequestNeverReachesTheHandler(t *testing.T) {
-	api := newAPI(t, unlimitedAnswer(t))
+	api := newAPI(t, freeAnswer(t))
 	call := serve(t, internetdatagin.Options{Options: middleware.Options[*gin.Context]{
 		Client:         api.client(t),
 		IPSelector:     fixedIP,
@@ -345,7 +346,7 @@ func TestOnBlockedReplacesTheRefusal(t *testing.T) {
 }
 
 func TestSkipLeavesTheRequestUntouched(t *testing.T) {
-	api := newAPI(t, unlimitedAnswer(t))
+	api := newAPI(t, freeAnswer(t))
 	call := serve(t, internetdatagin.Options{Options: middleware.Options[*gin.Context]{
 		Client:         api.client(t),
 		IPSelector:     fixedIP,
@@ -362,7 +363,7 @@ func TestSkipLeavesTheRequestUntouched(t *testing.T) {
 }
 
 func TestAFailingLookupLetsTheVisitorThrough(t *testing.T) {
-	api := newAPI(t, unlimitedAnswer(t))
+	api := newAPI(t, freeAnswer(t))
 	api.status = http.StatusInternalServerError
 	call := serve(t, internetdatagin.Options{Options: middleware.Options[*gin.Context]{
 		Client:         api.client(t),
@@ -379,7 +380,7 @@ func TestAFailingLookupLetsTheVisitorThrough(t *testing.T) {
 }
 
 func TestFailClosedBlocksOnAFailedLookup(t *testing.T) {
-	api := newAPI(t, unlimitedAnswer(t))
+	api := newAPI(t, freeAnswer(t))
 	api.status = http.StatusInternalServerError
 	call := serve(t, internetdatagin.Options{Options: middleware.Options[*gin.Context]{
 		Client:         api.client(t),
@@ -392,10 +393,10 @@ func TestFailClosedBlocksOnAFailedLookup(t *testing.T) {
 	}
 }
 
-// location is on every plan and its city is not, so on Unlimited a city
+// location is on every plan and its city is not, so in the basics a city
 // condition names a member the answer does not carry.
 func TestOnMissingFieldErrorBecomesA500(t *testing.T) {
-	free := newAPI(t, unlimitedAnswer(t))
+	free := newAPI(t, freeAnswer(t))
 	call := serve(t, internetdatagin.Options{Options: middleware.Options[*gin.Context]{
 		Client:         free.client(t),
 		IPSelector:     fixedIP,
@@ -407,12 +408,44 @@ func TestOnMissingFieldErrorBecomesA500(t *testing.T) {
 	}
 }
 
+// The company and the abuse contact are a free key's full answers' or a paid
+// plan's, so the basics carry neither: a condition on one reaches the app with
+// the answer attached and the request let through, never blocked on the empty
+// value the member reads, and the warning names the object.
+func TestAConditionOnACompanyOrAbuseTheAnswerDoesNotCarryIsReportedAndNeverBlocks(t *testing.T) {
+	for member, condition := range map[string]middleware.Conditions{
+		"company": {{"company": middleware.BlockCondition{"name": ""}}},
+		"abuse":   {{"abuse": middleware.BlockCondition{"email": ""}}},
+	} {
+		t.Run(member, func(t *testing.T) {
+			api := newAPI(t, freeAnswer(t))
+			warnings := &recorder{}
+			call := serve(t, internetdatagin.Options{Options: middleware.Options[*gin.Context]{
+				Client: api.client(t), IPSelector: fixedIP, BlockCondition: condition, Logger: slog.New(warnings),
+			}})
+			status, out := call(nil)
+			if status != http.StatusOK || !out.Attached || out.Country != "AT" {
+				t.Errorf("status = %d, answer = %+v, want 200 with the answer attached", status, out)
+			}
+			var reported []string
+			for _, message := range warnings.seen() {
+				if strings.Contains(message, "does not include") {
+					reported = append(reported, message)
+				}
+			}
+			if len(reported) != 1 || !strings.Contains(reported[0], member) {
+				t.Errorf("reported %q, want one plan gap naming %s", reported, member)
+			}
+		})
+	}
+}
+
 // The test that matters. Every other assertion here would pass whether or not
 // the selector is right, because a direct connection has nothing to confuse.
 func TestAForgedXForwardedForIsIgnoredByDefault(t *testing.T) {
 	forgery := map[string]string{"X-Forwarded-For": publicIP}
 
-	plain := newAPI(t, unlimitedAnswer(t))
+	plain := newAPI(t, freeAnswer(t))
 	untrusting := serve(t, internetdatagin.Options{Options: middleware.Options[*gin.Context]{
 		Client: plain.client(t),
 	}})
@@ -424,7 +457,7 @@ func TestAForgedXForwardedForIsIgnoredByDefault(t *testing.T) {
 		t.Errorf("asked about %v; a bogon is answered locally", got)
 	}
 
-	explicit := newAPI(t, unlimitedAnswer(t))
+	explicit := newAPI(t, freeAnswer(t))
 	viaSelector := serve(t, internetdatagin.Options{Options: middleware.Options[*gin.Context]{
 		Client:     explicit.client(t),
 		IPSelector: internetdatagin.XFFIPSelector(0),
@@ -435,7 +468,7 @@ func TestAForgedXForwardedForIsIgnoredByDefault(t *testing.T) {
 }
 
 func TestAHeaderSelectorReadsTheEdgeThatWritesIt(t *testing.T) {
-	api := newAPI(t, unlimitedAnswer(t))
+	api := newAPI(t, freeAnswer(t))
 	call := serve(t, internetdatagin.Options{Options: middleware.Options[*gin.Context]{
 		Client:     api.client(t),
 		IPSelector: internetdatagin.HeaderIPSelector("CF-Connecting-IP"),
@@ -449,7 +482,7 @@ func TestAHeaderSelectorReadsTheEdgeThatWritesIt(t *testing.T) {
 }
 
 func TestDepthCountsTrustedHopsFromTheRight(t *testing.T) {
-	api := newAPI(t, unlimitedAnswer(t))
+	api := newAPI(t, freeAnswer(t))
 	call := serve(t, internetdatagin.Options{Options: middleware.Options[*gin.Context]{
 		Client:     api.client(t),
 		IPSelector: internetdatagin.XFFIPSelector(1),
@@ -463,7 +496,7 @@ func TestDepthCountsTrustedHopsFromTheRight(t *testing.T) {
 }
 
 func TestTheDefaultSelectorIsGinsClientIP(t *testing.T) {
-	api := newAPI(t, unlimitedAnswer(t))
+	api := newAPI(t, freeAnswer(t))
 	call := serve(t, internetdatagin.Options{Options: middleware.Options[*gin.Context]{
 		Client: api.client(t), IPSelector: internetdatagin.DefaultIPSelector,
 	}})
@@ -508,7 +541,7 @@ func TestGinsDefaultTrustsAForgedHeaderUntilYouNarrowTrustedProxies(t *testing.T
 }
 
 func TestAPrivateClientAddressIsAnsweredLocallyAndNeverBlocks(t *testing.T) {
-	api := newAPI(t, unlimitedAnswer(t))
+	api := newAPI(t, freeAnswer(t))
 	call := serve(t, internetdatagin.Options{Options: middleware.Options[*gin.Context]{
 		Client:         api.client(t),
 		BlockCondition: middleware.Conditions{{"is_vpn": true}},
@@ -526,7 +559,7 @@ func TestAPrivateClientAddressIsAnsweredLocallyAndNeverBlocks(t *testing.T) {
 }
 
 func TestTheDeadlineBoundsTheRequest(t *testing.T) {
-	api := newAPI(t, unlimitedAnswer(t))
+	api := newAPI(t, freeAnswer(t))
 	api.hang = true
 	call := serve(t, internetdatagin.Options{Options: middleware.Options[*gin.Context]{
 		Client:         api.client(t),
@@ -564,7 +597,7 @@ func TestAConditionThatConstrainsNothingIsRefused(t *testing.T) {
 func TestTheREADMEsAppLooksUpTheVisitorWithOnlyAnAPIKey(t *testing.T) {
 	for _, key := range []string{"key", ""} {
 		t.Run("key "+map[bool]string{true: "set", false: "unset"}[key != ""], func(t *testing.T) {
-			api := &apiHost{body: unlimitedAnswer(t)}
+			api := &apiHost{body: freeAnswer(t)}
 			saved := http.DefaultTransport
 			http.DefaultTransport = api
 			t.Cleanup(func() { http.DefaultTransport = saved })
@@ -608,9 +641,9 @@ func TestTheREADMEsAppLooksUpTheVisitorWithOnlyAnAPIKey(t *testing.T) {
 
 // is_bot is a paid plan's, so the README's app blocks on it with a paid key: a
 // bot's address is refused before the handler, and another passes, as does any
-// address on Unlimited's answer, which carries no is_bot.
+// address in the basics, which carry no is_bot.
 func TestTheREADMEsAppBlocksOnIsBot(t *testing.T) {
-	for name, want := range map[string]int{"paid-bot": http.StatusForbidden, "unlimited-answer": http.StatusOK} {
+	for name, want := range map[string]int{"paid-bot": http.StatusForbidden, "free-answer": http.StatusOK} {
 		t.Run(name, func(t *testing.T) {
 			api := &apiHost{body: corpusAnswer(t, name)}
 			saved := http.DefaultTransport
