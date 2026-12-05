@@ -2,6 +2,17 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 2.0.2 - 2026-12-05
+
+### Features
+
+- Require internetdata v3.2.0: is_ispproxy and ispproxy ([`76bb2d1`](https://github.com/internetdata/sdk-go-gin/commit/76bb2d1e52b9f09e780ee8951cb7ee16e9228731))
+
+### Fixes
+
+- Read every X-Forwarded-For line as one list ([`8633b41`](https://github.com/internetdata/sdk-go-gin/commit/8633b4183549a94857b3ad2abd0ed83e1f872ac5))
+- Docs: a free key answers the basics on its quota ([`6904c55`](https://github.com/internetdata/sdk-go-gin/commit/6904c557edd6501912e1da596d6514e58cf08d2c))
+
 ## 2.0.1 - 2026-12-03
 
 ### Features
