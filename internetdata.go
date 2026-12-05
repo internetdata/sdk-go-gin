@@ -8,6 +8,7 @@ package internetdatagin
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	internetdata "github.com/internetdata/sdk-go/v3"
@@ -99,7 +100,10 @@ func FromContext(c *gin.Context) *middleware.Lookup {
 
 var selectors = middleware.BindSelectors(func(c *gin.Context) middleware.RequestView {
 	return middleware.RequestView{
-		Header:      c.GetHeader,
+		// Every line of a repeated header, joined as one list (RFC 9110 section
+		// 5.3): GetHeader returns the first line alone, so a visitor's own
+		// X-Forwarded-For line would stand in front of the proxy's.
+		Header:      func(name string) string { return strings.Join(c.Request.Header.Values(name), ", ") },
 		FrameworkIP: c.ClientIP,
 	}
 })
