@@ -619,6 +619,7 @@ func TestAConditionThatConstrainsNothingIsRefused(t *testing.T) {
 	for _, condition := range []middleware.Conditions{
 		{{"is_vpn": false}},
 		{{}},
+		{{"asn": middleware.BlockCondition{"asn": middleware.Bound{}}}},
 	} {
 		if _, err := internetdatagin.New(internetdatagin.Options{
 			Options: middleware.Options[*gin.Context]{BlockCondition: condition},
