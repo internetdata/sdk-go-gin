@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 2.0.3 - 2026-12-06
+
+### Fixes
+
+- Require internetdata v3.2.1: an empty Bound constrains nothing, and an OAuth list entry that is null is refused ([`a2aa845`](https://github.com/internetdata/sdk-go-gin/commit/a2aa845f375d3ba20ae6ec2bddda082ddaaca1cc))
+
 ## 2.0.2 - 2026-12-05
 
 ### Features
