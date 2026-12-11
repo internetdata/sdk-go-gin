@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 2.0.7 - 2026-12-11
+
+### Fixes
+
+- Require golang.org/x/net 0.64.0 and golang.org/x/crypto 0.60.0 ([`3fb3d96`](https://github.com/internetdata/sdk-go-gin/commit/3fb3d96d76bb7daffaddd6d121500bd96edfd47d))
+
 ## 2.0.6 - 2026-12-11
 
 ### Features
