@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 2.0.6 - 2026-12-11
+
+### Features
+
+- Require internetdata v3.4.0: allowBots sends the User-Agent of 19 more named crawlers ([`c277364`](https://github.com/internetdata/sdk-go-gin/commit/c2773648c0e830aa05d22235a0dfc41b162ad898))
+
 ## 2.0.5 - 2026-12-08
 
 ### Fixes
