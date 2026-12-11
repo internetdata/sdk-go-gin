@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	github.com/gin-gonic/gin v1.11.0
-	github.com/internetdata/sdk-go/v3 v3.3.1
+	github.com/internetdata/sdk-go/v3 v3.4.0
 )
 
 require (
