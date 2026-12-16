@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 2.0.8 - 2026-12-16
+
+### Features
+
+- Require internetdata v3.5.0: is_place and place ([`d0170f7`](https://github.com/internetdata/sdk-go-gin/commit/d0170f75742f7a4bb01558ed405d2e7c253a9df6))
+
 ## 2.0.7 - 2026-12-11
 
 ### Fixes
