@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 2.0.9 - 2026-12-21
+
+### Fixes
+
+- Require internetdata v3.5.1: a NaN bound is refused when built, and allowBots sends the User-Agent of 19 more named crawlers ([`73b485b`](https://github.com/internetdata/sdk-go-gin/commit/73b485b7c96776dcaf5fe7253d8fa6ca102233fe))
+
 ## 2.0.8 - 2026-12-16
 
 ### Features
