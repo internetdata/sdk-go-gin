@@ -1,9 +1,9 @@
-# [<img src="https://s3.internetdata.io/internetdata-public/brand/mark.svg" alt="InternetData" height="28"/>](https://internetdata.io/) InternetData Gin Middleware
+# [<img src="https://s3.internetdata.io/internetdata-public/brand/mark.svg" alt="InternetData" height="28"/>](https://internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=sdk-go-gin) InternetData Gin Middleware
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/internetdata/sdk-go-gin/v2.svg)](https://pkg.go.dev/github.com/internetdata/sdk-go-gin/v2)
 [![license](https://img.shields.io/github/license/internetdata/sdk-go-gin.svg)](LICENSE)
 
-The official [Gin](https://gin-gonic.com) middleware for the [InternetData](https://internetdata.io) API.
+The official [Gin](https://gin-gonic.com) middleware for the [InternetData](https://internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=sdk-go-gin) API.
 
 It looks up the visitor behind each request, where they are, which network they come from and whether it's a VPN, a proxy, Tor or a hosting server, and puts the answer on the context. Blocking is opt-in.
 
@@ -17,7 +17,7 @@ go get github.com/internetdata/sdk-go-gin/v2
 
 Requires Go 1.26 or newer.
 
-**Start with a free API key**, no card needed: create one in the [console](https://app.internetdata.io) and pass it as `APIKey`. A free key answers the basics on its organization's quota: the Tor, relay and anycast flags, the hostname, `location` to the country and `asn` without its `type`. Past the quota, each lookup fails with `quota_exceeded` until the quota resets, and the request is let through unless you set `FailClosed` ([below](#when-your-quota-is-spent)). A paid plan answers more, the company and its abuse contact, the VPN and proxy flags, hosting, CDN, bots, the carrier, satellite and service flags, the place an address serves and the city among them, at the volume you need ([pricing](https://internetdata.io/pricing)).
+**Start with a free API key**, no card needed: create one in the [console](https://app.internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=sdk-go-gin) and pass it as `APIKey`. A free key answers the basics on its organization's quota: the Tor, relay and anycast flags, the hostname, `location` to the country and `asn` without its `type`. Past the quota, each lookup fails with `quota_exceeded` until the quota resets, and the request is let through unless you set `FailClosed` ([below](#when-your-quota-is-spent)). A paid plan answers more, the company and its abuse contact, the VPN and proxy flags, hosting, CDN, bots, the carrier, satellite and service flags, the place an address serves and the city among them, at the volume you need ([pricing](https://internetdata.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=sdk-go-gin)).
 
 ```go
 package main
@@ -201,7 +201,7 @@ Skip: func(c *gin.Context) bool { return strings.HasPrefix(c.Request.URL.Path, "
 
 If you already hold an `internetdata.Client`, pass it as `Client` and the middleware will share it rather than building a second cache.
 
-Beyond a few million distinct visitors a day, stop calling the API per request: look addresses up locally in [our databases](https://internetdata.io/databases) instead.
+Beyond a few million distinct visitors a day, stop calling the API per request: look addresses up locally in [our databases](https://internetdata.io/databases?utm_source=readme&utm_medium=referral&utm_campaign=sdk-go-gin) instead.
 
 ## Absent is not false
 
@@ -221,7 +221,7 @@ There are official InternetData client libraries available for many languages in
 
 Geolocation, anonymity, ownership, network, service and domain data for any IP address, AS or domain, by API or as databases you download.
 
-[<picture><source media="(prefers-color-scheme: dark)" srcset="https://s3.internetdata.io/internetdata-public/brand/logo-dark.svg"><img src="https://s3.internetdata.io/internetdata-public/brand/logo.svg" alt="InternetData" height="40"/></picture>](https://internetdata.io/)
+[<picture><source media="(prefers-color-scheme: dark)" srcset="https://s3.internetdata.io/internetdata-public/brand/logo-dark.svg"><img src="https://s3.internetdata.io/internetdata-public/brand/logo.svg" alt="InternetData" height="40"/></picture>](https://internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=sdk-go-gin)
 
 ## License
 
