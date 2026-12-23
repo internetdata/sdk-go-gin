@@ -104,11 +104,21 @@ var selectors = middleware.BindSelectors(func(c *gin.Context) middleware.Request
 		// 5.3): GetHeader returns the first line alone, so a visitor's own
 		// X-Forwarded-For line would stand in front of the proxy's.
 		Header:      func(name string) string { return strings.Join(c.Request.Header.Values(name), ", ") },
-		FrameworkIP: c.ClientIP,
+		FrameworkIP: func() string { return clientIP(c) },
 	}
 })
 
-// DefaultIPSelector is gin's own c.ClientIP.
+// gin reads no IPv6 zone, so ClientIP answers "" for a peer such as
+// fe80::1%eth0, and the connection's own text is read instead.
+func clientIP(c *gin.Context) string {
+	if ip := c.ClientIP(); ip != "" {
+		return ip
+	}
+	return c.RemoteIP()
+}
+
+// DefaultIPSelector is gin's own c.ClientIP, or c.RemoteIP where that is empty,
+// as for a peer with an IPv6 zone.
 //
 // Gin DOES walk X-Forwarded-For, but only for peers it trusts, and its default
 // TrustedProxies is ALL addresses - so out of the box c.ClientIP returns the

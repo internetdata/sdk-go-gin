@@ -132,7 +132,7 @@ OnBlocked: func(c *gin.Context, lookup *middleware.Lookup) {
 
 This is the setting that decides whether any of the above works, and it is the one thing only you can get right.
 
-By default the middleware uses gin's own `c.ClientIP()`, and **gin's default is to trust every peer**. `ClientIP` walks `X-Forwarded-For` for addresses it trusts, and out of the box it trusts all of them, so a visitor who sets that header themselves is believed: they choose their own country and network, and a condition you wrote refuses whoever they claim to be. This is measured, not assumed: the test suite asserts it, so if gin ever changes the default this README goes red with it.
+By default the middleware uses gin's own `c.ClientIP()`, or `c.RemoteIP()` where that is empty, as it is for a peer with an IPv6 zone (`fe80::1%eth0`), and **gin's default is to trust every peer**. `ClientIP` walks `X-Forwarded-For` for addresses it trusts, and out of the box it trusts all of them, so a visitor who sets that header themselves is believed: they choose their own country and network, and a condition you wrote refuses whoever they claim to be. This is measured, not assumed: the test suite asserts it, so if gin ever changes the default this README goes red with it.
 
 The fix is gin's own setting, naming the proxies actually in front of you:
 
