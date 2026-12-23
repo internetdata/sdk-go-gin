@@ -102,7 +102,7 @@ middleware.Conditions{{"is_vpn": true, "vpn": middleware.BlockCondition{"provide
 middleware.Conditions{{"resproxy": middleware.BlockCondition{"hits": internetdatagin.Gte(5)}}}
 ```
 
-Values are matched by equality, strings without regard to case. `AnyOf` means any-of, and so does a slice. A value no answer could match, a bound written as a plain map among them, is refused when the middleware is built. `Gte`, `Gt`, `Lte` and `Lt` compare numbers and chain into a range (`Gte(5).Lt(100)`); every bound you give must hold. Against a member the answer holds as a list (`web`'s rows, `pubproxy.protocols`), a value matches when any one element does. Members set to `false` or `nil` are ignored, so a condition states the signals you act on; one that constrains nothing would match every request, and is refused when the middleware is built rather than silently blocking all your traffic.
+Values are matched by equality, strings without regard to case. `AnyOf` means any-of, and so does a slice. A value no answer could match, a bound written as a plain map among them, is refused when the middleware is built. `Gte`, `Gt`, `Lte` and `Lt` compare numbers and chain into a range (`Gte(5).Lt(100)`); every bound you give must hold. Against a member the answer holds as a list (`web`'s rows, `pubproxy.protocols`), a value matches when any one element does. Members set to `false`, `nil` or an empty list are ignored, so a condition states the signals you act on; one that constrains nothing would match every request, and is refused when the middleware is built rather than silently blocking all your traffic.
 
 ### Let a verified crawler through
 
@@ -140,7 +140,7 @@ The fix is gin's own setting, naming the proxies actually in front of you:
 r.SetTrustedProxies([]string{"10.0.0.0/8"})  // or nil, if nothing is in front
 ```
 
-With no proxy in front, `SetTrustedProxies(nil)` makes `ClientIP` the socket peer.
+With no proxy in front, `SetTrustedProxies(nil)` makes `ClientIP` the socket peer. gin reads no forwarding header from a proxy that connects from an address with an IPv6 zone, whatever you trust, so behind one of those use `XFFIPSelector` or `HeaderIPSelector`, below.
 
 For an edge that writes the address into its own header, name the header:
 
