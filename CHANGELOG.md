@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 2.0.10 - 2026-12-23
+
+### Fixes
+
+- DefaultIPSelector: take the socket peer where gin's ClientIP is empty ([`e12d76a`](https://github.com/internetdata/sdk-go-gin/commit/e12d76abe9952406b3eda111e3d4a1d85e942137))
+- Require internetdata v3.5.2: a non-public client address is warned of once, and a term no answer can match is refused ([`bb47cd6`](https://github.com/internetdata/sdk-go-gin/commit/bb47cd67e2e6732cd175c1ac1f16c14cc75b61dc))
+
 ## 2.0.9 - 2026-12-21
 
 ### Fixes
