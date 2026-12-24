@@ -109,9 +109,10 @@ var selectors = middleware.BindSelectors(func(c *gin.Context) middleware.Request
 })
 
 // gin reads no IPv6 zone, so ClientIP answers "" for a peer such as
-// fe80::1%eth0, and the connection's own text is read instead.
+// fe80::1%eth0, and the connection's own text is read instead. Over a Unix
+// socket with no forwarding header it answers "<nil>", which is no address.
 func clientIP(c *gin.Context) string {
-	if ip := c.ClientIP(); ip != "" {
+	if ip := c.ClientIP(); ip != "" && ip != "<nil>" {
 		return ip
 	}
 	return c.RemoteIP()
@@ -119,6 +120,10 @@ func clientIP(c *gin.Context) string {
 
 // DefaultIPSelector is gin's own c.ClientIP, or c.RemoteIP where that is empty,
 // as for a peer with an IPv6 zone.
+//
+// Over a Unix socket gin reads the forwarding headers whatever
+// SetTrustedProxies says, so there whatever connects to the socket has to
+// write them.
 //
 // Gin DOES walk X-Forwarded-For, but only for peers it trusts, and its default
 // TrustedProxies is ALL addresses - so out of the box c.ClientIP returns the
