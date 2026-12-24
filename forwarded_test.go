@@ -122,9 +122,19 @@ func TestAUnixSocketWithNoForwardingHeaderHasNoAddress(t *testing.T) {
 		t.Errorf("asked about %v, want nothing", asked)
 	}
 
-	// The proxy on the socket is believed, though no proxy is trusted.
-	ask("8.8.4.4")
+	// The proxy on the socket is believed, though no proxy is trusted, and of
+	// its list the entry it added is taken, not the one the visitor wrote.
+	ask("6.6.6.6, 8.8.4.4")
 	if asked := api.addresses(); !slices.Equal(asked, []string{"8.8.4.4"}) {
 		t.Errorf("asked about %v, want [8.8.4.4]", asked)
+	}
+
+	// Gin's default trusts every entry, so it takes the visitor's.
+	if err := engine.SetTrustedProxies([]string{"0.0.0.0/0", "::/0"}); err != nil {
+		t.Fatalf("SetTrustedProxies: %v", err)
+	}
+	ask("9.9.9.9, 8.8.4.4")
+	if asked := api.addresses(); !slices.Equal(asked, []string{"8.8.4.4", "9.9.9.9"}) {
+		t.Errorf("asked about %v, want the left-most, 9.9.9.9, last", asked)
 	}
 }

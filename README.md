@@ -156,7 +156,7 @@ The fix is gin's own setting, naming the proxies actually in front of you:
 r.SetTrustedProxies([]string{"10.0.0.0/8"})  // or nil, if nothing is in front
 ```
 
-With no proxy in front, `SetTrustedProxies(nil)` makes `ClientIP` the socket peer. Over a Unix socket (`RunUnix`), gin reads the forwarding headers whatever you trust, so there the proxy on the socket has to write `X-Forwarded-For` itself. gin reads no forwarding header from a proxy that connects from an address with an IPv6 zone, whatever you trust, so behind one of those use `XFFIPSelector` or `HeaderIPSelector`, below.
+With no proxy in front, `SetTrustedProxies(nil)` makes `ClientIP` the socket peer. Over a Unix socket (`RunUnix`), gin reads the forwarding headers of every connection whatever you trust, and `SetTrustedProxies` only picks the entry it takes: the default trusts them all and takes the left-most, which the visitor writes. Call `SetTrustedProxies(nil)` there to take the right-most, the one your proxy adds, or name the other proxies in front of it. gin reads no forwarding header from a proxy that connects from an address with an IPv6 zone, whatever you trust, so behind one of those use `XFFIPSelector` or `HeaderIPSelector`, below.
 
 For an edge that writes the address into its own header, name the header:
 

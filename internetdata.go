@@ -122,8 +122,9 @@ func clientIP(c *gin.Context) string {
 // as for a peer with an IPv6 zone.
 //
 // Over a Unix socket gin reads the forwarding headers whatever
-// SetTrustedProxies says, so there whatever connects to the socket has to
-// write them.
+// SetTrustedProxies says, which then only picks the entry it takes: the default
+// takes the left-most, the visitor's own, so call SetTrustedProxies(nil) there
+// to take the one your proxy adds.
 //
 // Gin DOES walk X-Forwarded-For, but only for peers it trusts, and its default
 // TrustedProxies is ALL addresses - so out of the box c.ClientIP returns the
