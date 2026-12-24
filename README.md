@@ -78,7 +78,7 @@ A condition is written in the shape of a result, keyed by the same names the API
 
 ```go
 // the network's type
-middleware.Conditions{{"asn": middleware.BlockCondition{"type": "hosting"}}}
+middleware.Conditions{{"asn": middleware.BlockCondition{"type": "education"}}}
 
 // anycast and satellite space: a list is OR
 middleware.Conditions{{"is_anycast": true}, {"is_satellite": true}}
@@ -89,20 +89,36 @@ middleware.Conditions{{"is_bot": true}}
 // an address that serves a place, such as an airport
 middleware.Conditions{{"is_place": true, "place": middleware.BlockCondition{"category": "airport"}}}
 
-// traffic from servers, not people
-middleware.Conditions{{"is_hosting": true}, {"is_cdn": true}}
-
 // anonymity
-middleware.Conditions{{"is_vpn": true}, {"is_tor": true}, {"is_resproxy": true}}
+middleware.Conditions{{"is_vpn": true}, {"is_tor": true}}
 
 // one provider
 middleware.Conditions{{"is_vpn": true, "vpn": middleware.BlockCondition{"provider": "nordvpn"}}}
 
 // a numeric threshold
-middleware.Conditions{{"resproxy": middleware.BlockCondition{"hits": internetdatagin.Gte(5)}}}
+middleware.Conditions{{"dcproxy": middleware.BlockCondition{"hits": internetdatagin.Gte(5)}}}
 ```
 
 Values are matched by equality, strings without regard to case. `AnyOf` means any-of, and so does a slice. A value no answer could match, a bound written as a plain map among them, is refused when the middleware is built. `Gte`, `Gt`, `Lte` and `Lt` compare numbers and chain into a range (`Gte(5).Lt(100)`); every bound you give must hold. Against a member the answer holds as a list (`web`'s rows, `pubproxy.protocols`), a value matches when any one element does. Members set to `false`, `nil` or an empty list are ignored, so a condition states the signals you act on; one that constrains nothing would match every request, and is refused when the middleware is built rather than silently blocking all your traffic.
+
+### Residential proxies, hosting and iPhones
+
+Think twice before refusing residential proxies or hosting in a condition: the rule also refuses people on iCloud Private Relay, Apple's service for iPhone and Mac users, whose addresses are often seen as both. A condition can't say "unless", so write the rule in your handler, where you can let a relay through first:
+
+```go
+r.POST("/signup", func(c *gin.Context) {
+    lookup := internetdatagin.FromContext(c)
+    if lookup != nil && lookup.Result != nil && !lookup.Result.IsRelay {
+        if internetdata.BoolValue(lookup.Result.IsResproxy) || internetdata.BoolValue(lookup.Result.IsHosting) {
+            c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "access denied"})
+            return
+        }
+    }
+    c.Status(http.StatusCreated)
+})
+```
+
+`internetdata` there is `github.com/internetdata/sdk-go/v3`.
 
 ### Let a verified crawler through
 
@@ -111,7 +127,7 @@ Values are matched by equality, strings without regard to case. `AnyOf` means an
 ```go
 Options: middleware.Options[*gin.Context]{
     APIKey:         os.Getenv("INTERNETDATA_API_KEY"),
-    BlockCondition: middleware.Conditions{{"is_hosting": true}},
+    BlockCondition: middleware.Conditions{{"is_bot": true}},
     AllowBots:      true,
 },
 ```
@@ -163,6 +179,10 @@ If the address resolves to a private one, the middleware says so once through it
 ## When a lookup fails
 
 The request is let through, and the reason is on `Lookup.Err`. Our outage should not become yours, so a network failure, a rate limit or a rejected key all fail open.
+
+The middleware says so through its `Logger`, naming the kind of failure and nothing of the visitor's: a refused key (`unauthorized`, `forbidden`) at error level, and a network failure, a server error or a rate limit as a warning, each at most once a minute. Built with no API key, and no client of yours, it warns once, since your visitors are then looked up on your own server's small quota.
+
+To see each failed request yourself, read its error:
 
 ```go
 lookup := internetdatagin.FromContext(c)
