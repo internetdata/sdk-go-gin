@@ -2,6 +2,17 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 2.0.11 - 2026-12-24
+
+### Features
+
+- Require internetdata v3.6.0: a refused key and a failed lookup are logged, and a long User-Agent no longer gets past a block ([`ff6703a`](https://github.com/internetdata/sdk-go-gin/commit/ff6703aa3df580e9a0bb791bdffb44d07d07a386))
+
+### Fixes
+
+- Over a Unix socket, SetTrustedProxies(nil) keeps a visitor's own address out of the lookup ([`6388c03`](https://github.com/internetdata/sdk-go-gin/commit/6388c0305d42632ba7d6bbb89b6b7787da3813d5))
+- Require Gin 1.12.0, which reads every X-Forwarded-For line and trusts them over a Unix socket ([`445dad0`](https://github.com/internetdata/sdk-go-gin/commit/445dad037ad112de04da3e2b1e6de419623fcfdb))
+
 ## 2.0.10 - 2026-12-23
 
 ### Fixes
