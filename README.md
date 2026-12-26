@@ -134,6 +134,22 @@ Options: middleware.Options[*gin.Context]{
 
 The verdict needs a paid plan that includes it: a key on any other plan is never answered one, lets no crawler through, and the middleware warns once. With `AllowBots` on, a condition can refuse a crawler forging its agent: `middleware.Conditions{{"user_agent": middleware.BlockCondition{"verdict": "spoofed"}}}`. It is off by default; off, no agent is sent, and the cache holds one answer per address rather than one per address and agent. Any other agent, or none, is not sent, since its verdict could only be `not_bot`. One address is looked up with at most four crawler agents an hour: past those its lookup sends none, and a request passes as a crawler only where the answer's `Bot.Verified` is true.
 
+`lookup.AgentWithheld` is `true` where a crawler's agent was not sent: past those four, or because its name came after the 1,024 bytes an agent is cut to (a header over 16 KB counts too, unread past the cut). No verdict comes back for such a request, so a condition on the verdict cannot match it. To refuse a forged crawler there too, add this after the middleware's `r.Use`:
+
+```go
+r.Use(func(c *gin.Context) {
+    lookup := internetdatagin.FromContext(c)
+    if lookup != nil && lookup.AgentWithheld && lookup.Result != nil &&
+        (lookup.Result.Bot == nil || !internetdata.BoolValue(lookup.Result.Bot.Verified)) {
+        c.AbortWithStatus(http.StatusForbidden)
+        return
+    }
+    c.Next()
+})
+```
+
+`internetdata` there is `github.com/internetdata/sdk-go/v3`.
+
 Replace the refusal with `OnBlocked`:
 
 ```go
@@ -155,6 +171,8 @@ The fix is gin's own setting, naming the proxies actually in front of you:
 ```go
 r.SetTrustedProxies([]string{"10.0.0.0/8"})  // or nil, if nothing is in front
 ```
+
+A proxy you trust has to write `X-Forwarded-For` itself, adding the address it saw. One that passes the header on as it came lets the visitor name the address.
 
 With no proxy in front, `SetTrustedProxies(nil)` makes `ClientIP` the socket peer. Over a Unix socket (`RunUnix`), gin reads the forwarding headers of every connection whatever you trust, and `SetTrustedProxies` only picks the entry it takes: the default trusts them all and takes the left-most, which the visitor writes. Call `SetTrustedProxies(nil)` there to take the right-most, the one your proxy adds, or name the other proxies in front of it. gin reads no forwarding header from a proxy that connects from an address with an IPv6 zone, whatever you trust, so behind one of those use `XFFIPSelector` or `HeaderIPSelector`, below.
 
@@ -180,7 +198,7 @@ If the address resolves to a private one, the middleware says so once through it
 
 The request is let through, and the reason is on `Lookup.Err`. Our outage should not become yours, so a network failure, a rate limit or a rejected key all fail open.
 
-The middleware says so through its `Logger`, naming the kind of failure and nothing of the visitor's: a refused key (`unauthorized`, `forbidden`) at error level, and a network failure, a server error or a rate limit as a warning, each at most once a minute. Built with no API key, and no client of yours, it warns once, since your visitors are then looked up on your own server's small quota.
+The middleware says so through its `Logger`, naming the kind of failure and nothing of the visitor's: a refused key (`unauthorized`, `forbidden`) at error level, and a network failure, a server error or a rate limit as a warning, each at most once a minute. A lookup answered with a `404` is logged at error level too, within the refused key's minute: `BaseURL` is not the lookup API, so nobody is being checked. Built with no API key, and no client of yours, it warns once, since your visitors are then looked up on your own server's small quota.
 
 To see each failed request yourself, read its error:
 
