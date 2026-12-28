@@ -140,13 +140,15 @@ The verdict needs a paid plan that includes it: a key on any other plan is never
 r.Use(func(c *gin.Context) {
     lookup := internetdatagin.FromContext(c)
     if lookup != nil && lookup.AgentWithheld && lookup.Result != nil &&
-        (lookup.Result.Bot == nil || !internetdata.BoolValue(lookup.Result.Bot.Verified)) {
+        lookup.Result.Bot != nil && !internetdata.BoolValue(lookup.Result.Bot.Verified) {
         c.AbortWithStatus(http.StatusForbidden)
         return
     }
     c.Next()
 })
 ```
+
+It refuses only where the answer has `bot` and `bot` doesn't verify the address. A plan without `bot` has nothing to check such a request against, so the sample lets it through, forged ones included: refusing there would turn real crawlers away too.
 
 `internetdata` there is `github.com/internetdata/sdk-go/v3`.
 

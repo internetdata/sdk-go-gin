@@ -30,8 +30,10 @@ const googlebot = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.co
 // table holds for the agent sent, none for an agent it does not hold.
 type verdictAPI struct {
 	verdicts map[string]string
-	// bot, when set, replaces the answer's bot detail.
+	// bot, when set, replaces the answer's bot detail, and noBot leaves it out,
+	// as on a plan without it.
 	bot    map[string]any
+	noBot  bool
 	mu     sync.Mutex
 	agents []string
 	sent   []bool
@@ -51,6 +53,9 @@ func newVerdictAPI(t *testing.T, verdicts map[string]string) *verdictAPI {
 		body := about(served, strings.TrimPrefix(r.URL.Path, "/"))
 		if api.bot != nil {
 			body["bot"] = api.bot
+		}
+		if api.noBot {
+			delete(body, "bot")
 		}
 		if verdict, ok := api.verdicts[strings.Join(agent, ",")]; ok && sent {
 			body["user_agent"] = map[string]any{"agent": "Googlebot", "kind": "bot", "verdict": verdict}
@@ -439,16 +444,18 @@ func TestABogonPeerWithACrawlerAgentIsNoPlanGapEndToEnd(t *testing.T) {
 
 // The README's check for a crawler whose agent was not sent: past the four an
 // address is looked up with, no verdict comes back, so the spoofed rule alone
-// lets it through.
+// lets it through. A plan without bot cannot check it, so the sample does not
+// refuse there, or a real crawler would be.
 func TestTheReadmesWithheldAgentCheckRefusesTheFifthForgedCrawler(t *testing.T) {
 	spoofed := middleware.Conditions{{"user_agent": middleware.BlockCondition{"verdict": "spoofed"}}}
-	for _, checked := range []bool{false, true} {
+	for _, run := range []struct{ checked, noBot bool }{{false, false}, {true, false}, {true, true}} {
+		checked := run.checked
 		verdicts := map[string]string{}
 		for i := range 5 {
 			verdicts[fmt.Sprintf("%s %d", googlebot, i)] = "spoofed"
 		}
 		api := newVerdictAPI(t, verdicts)
-		api.bot = map[string]any{}
+		api.bot, api.noBot = map[string]any{}, run.noBot
 		client, err := internetdata.New(internetdata.WithBaseURL(api.server.URL), internetdata.WithAPIKey("key"))
 		if err != nil {
 			t.Fatalf("internetdata.New: %v", err)
@@ -462,7 +469,7 @@ func TestTheReadmesWithheldAgentCheckRefusesTheFifthForgedCrawler(t *testing.T) 
 			r.Use(func(c *gin.Context) {
 				lookup := internetdatagin.FromContext(c)
 				if lookup != nil && lookup.AgentWithheld && lookup.Result != nil &&
-					(lookup.Result.Bot == nil || !internetdata.BoolValue(lookup.Result.Bot.Verified)) {
+					lookup.Result.Bot != nil && !internetdata.BoolValue(lookup.Result.Bot.Verified) {
 					c.AbortWithStatus(http.StatusForbidden)
 					return
 				}
@@ -471,7 +478,7 @@ func TestTheReadmesWithheldAgentCheckRefusesTheFifthForgedCrawler(t *testing.T) 
 		}
 		r.GET("/", func(c *gin.Context) { c.Status(http.StatusOK) })
 		want := []int{403, 403, 403, 403, 200}
-		if checked {
+		if checked && !run.noBot {
 			want[4] = 403
 		}
 		var got []int
@@ -483,7 +490,7 @@ func TestTheReadmesWithheldAgentCheckRefusesTheFifthForgedCrawler(t *testing.T) 
 			got = append(got, response.Code)
 		}
 		if !slices.Equal(got, want) {
-			t.Errorf("with the check %v: statuses %v, want %v", checked, got, want)
+			t.Errorf("with the check %v, no bot %v: statuses %v, want %v", checked, run.noBot, got, want)
 		}
 	}
 }
