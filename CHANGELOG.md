@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 2.0.14 - 2026-12-28
+
+### Features
+
+- Require internetdata v3.8.0: proxy match, five more crawlers, safer redirects ([`406fa84`](https://github.com/internetdata/sdk-go-gin/commit/406fa8423f299cefd1a87af1a4e5870d8f7aae4d))
+
 ## 2.0.13 - 2026-12-27
 
 ### Fixes
