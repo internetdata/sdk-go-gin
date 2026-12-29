@@ -176,7 +176,7 @@ r.SetTrustedProxies([]string{"10.0.0.0/8"})  // or nil, if nothing is in front
 
 A proxy you trust has to write `X-Forwarded-For` itself, adding the address it saw. One that passes the header on as it came lets the visitor name the address.
 
-Some proxies, Azure's gateways among them, write a visitor's address with its port, `45.83.91.1:51234`. The middleware reads an address without its port, but gin's `ClientIP` skips such an `X-Forwarded-For` entry and answers the proxy's own address, so behind one of those use `XFFIPSelector(1)`, below.
+Some proxies, Azure's gateways among them, write a visitor's address with its port, `45.83.91.1:51234`. The middleware reads an address without its port, but gin's `ClientIP` does not read an `X-Forwarded-For` header written so: it answers `X-Real-IP`, which a visitor can write, or the proxy's own address. Behind such a proxy use `XFFIPSelector(1)`, below. It reads the header from every connection, whatever your proxy settings, so let only your proxy reach the app.
 
 With no proxy in front, `SetTrustedProxies(nil)` makes `ClientIP` the socket peer. Over a Unix socket (`RunUnix`), gin reads the forwarding headers of every connection whatever you trust, and `SetTrustedProxies` only picks the entry it takes: the default trusts them all and takes the left-most, which the visitor writes. Call `SetTrustedProxies(nil)` there to take the right-most, the one your proxy adds, or name the other proxies in front of it. gin reads no forwarding header from a proxy that connects from an address with an IPv6 zone, whatever you trust, so behind one of those use `XFFIPSelector` or `HeaderIPSelector`, below.
 
