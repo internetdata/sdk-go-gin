@@ -2,6 +2,16 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 2.1.0 - 2026-12-29
+
+### Features
+
+- Require internetdata v3.9.0: addresses with a port, three more crawlers ([`924986a`](https://github.com/internetdata/sdk-go-gin/commit/924986a5bc251ca2a54303fcd7024f954e2d4964))
+
+### Fixes
+
+- Hide the API key when Options are printed ([`d78821d`](https://github.com/internetdata/sdk-go-gin/commit/d78821d79874b1d0db3d19de93ea5f858ef54620))
+
 ## 2.0.14 - 2026-12-28
 
 ### Features
